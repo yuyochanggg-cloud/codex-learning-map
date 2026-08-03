@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="給第一次使用 Codex 的人的互動學習地圖：從說清楚任務，到建造、驗證與保存成果。" />
+  <title>Codex Quest｜第一次使用 Codex 的學習地圖</title>
+  <style>
+    :root {
+      --ink: #172b4d;
+      --ink-soft: #52647e;
+      --paper: #f5f1e9;
+      --paper-deep: #e9e2d5;
+      --white: #fffdf8;
+      --coral: #ef694d;
+      --coral-dark: #c94d36;
+      --sun: #f5c95e;
+      --mint: #b7d9ca;
+      --blue: #7ba7d9;
+      --line: rgba(23, 43, 77, .13);
+      --shadow: 0 18px 50px rgba(23, 43, 77, .10);
+      --radius-xl: 34px;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --serif: Georgia, "Noto Serif TC", "Songti TC", serif;
+      --sans: Inter, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 86% 4%, rgba(245, 201, 94, .24), transparent 25rem),
+        radial-gradient(circle at 4% 36%, rgba(123, 167, 217, .17), transparent 22rem),
+        var(--paper);
+      font-family: var(--sans);
+      line-height: 1.65;
+    }
+
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    .shell { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(245, 241, 233, .88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(23, 43, 77, .08);
+    }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; min-height: 74px; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; font-weight: 900; letter-spacing: -.03em; text-decoration: none; }
+    .brand-mark { width: 38px; height: 38px; border-radius: 12px 12px 12px 4px; background: var(--coral); display: grid; place-items: center; color: var(--white); font-size: 21px; box-shadow: 5px 5px 0 var(--ink); }
+    .brand small { display: block; color: var(--ink-soft); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; font-weight: 800; }
+    .nav { display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+    .nav button { border: 0; background: transparent; color: var(--ink-soft); border-radius: 999px; padding: 9px 13px; font-weight: 700; transition: .2s ease; }
+    .nav button:hover, .nav button:focus-visible { color: var(--ink); background: var(--white); outline: none; }
+
+    .hero { padding: 74px 0 62px; display: grid; grid-template-columns: 1.07fr .93fr; gap: 58px; align-items: center; }
+    .eyebrow { color: var(--coral-dark); letter-spacing: .12em; font-size: 12px; font-weight: 900; text-transform: uppercase; }
+    h1, h2, h3, h4 { margin: 0; line-height: 1.1; letter-spacing: -.045em; }
+    h1 { font-family: var(--serif); font-size: clamp(47px, 7vw, 84px); max-width: 720px; font-weight: 700; }
+    .hero-copy { color: var(--ink-soft); font-size: 18px; max-width: 625px; margin: 24px 0 28px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { border: 1px solid transparent; border-radius: 999px; padding: 12px 18px; font-weight: 900; transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { color: var(--white); background: var(--ink); box-shadow: 5px 5px 0 var(--coral); }
+    .btn-primary:hover { box-shadow: 7px 7px 0 var(--coral); }
+    .btn-secondary { color: var(--ink); background: var(--white); border-color: var(--line); }
+    .btn-quiet { color: var(--ink-soft); background: transparent; border-color: var(--line); }
+    .hero-note { display: flex; align-items: center; gap: 10px; margin-top: 23px; color: var(--ink-soft); font-size: 13px; }
+    .hero-note .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 5px rgba(183, 217, 202, .35); }
+
+    .hero-card { position: relative; min-height: 374px; padding: 28px; overflow: hidden; border-radius: var(--radius-xl); background: var(--ink); color: var(--white); box-shadow: var(--shadow); }
+    .hero-card::before, .hero-card::after { content: ""; position: absolute; border: 1px solid rgba(255,255,255,.16); border-radius: 50%; pointer-events: none; }
+    .hero-card::before { width: 340px; height: 340px; right: -125px; top: -132px; }
+    .hero-card::after { width: 235px; height: 235px; right: -74px; top: -78px; }
+    .card-label { color: var(--sun); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 900; }
+    .hero-card h2 { font-family: var(--serif); font-size: 33px; margin-top: 11px; max-width: 340px; }
+    .progress-orbit { width: 144px; height: 144px; border-radius: 50%; display: grid; place-items: center; margin: 27px auto 23px; background: conic-gradient(var(--coral) 0deg, var(--coral) var(--progress, 0deg), rgba(255,255,255,.15) var(--progress, 0deg), rgba(255,255,255,.15) 360deg); box-shadow: 0 0 0 12px rgba(255,255,255,.04); }
+    .progress-orbit::after { content: ""; position: absolute; width: 111px; height: 111px; border-radius: 50%; background: var(--ink); }
+    .progress-number { position: relative; z-index: 1; font-size: 29px; font-weight: 900; }
+    .hero-card-footer { display: flex; justify-content: space-between; gap: 16px; align-items: end; color: rgba(255,255,255,.7); font-size: 13px; }
+    .hero-card-footer strong { display: block; color: var(--white); font-size: 22px; line-height: 1.1; }
+    .hero-star { color: var(--sun); font-size: 37px; transform: rotate(-8deg); }
+
+    section { padding: 64px 0; }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 28px; margin-bottom: 27px; }
+    .section-head h2 { font-family: var(--serif); font-size: clamp(36px, 5vw, 57px); }
+    .section-head p { max-width: 450px; color: var(--ink-soft); margin: 0; }
+    .section-kicker { color: var(--coral-dark); font-weight: 900; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 8px; }
+
+    .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .principle { padding: 23px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); min-height: 185px; }
+    .principle:nth-child(2) { background: #eaf2ee; }
+    .principle:nth-child(3) { background: #fff0df; }
+    .principle-number { color: var(--coral); font-weight: 900; font-size: 13px; }
+    .principle h3 { font-size: 22px; margin: 13px 0 7px; }
+    .principle p { color: var(--ink-soft); margin: 0; font-size: 14px; }
+
+    .map-wrap { position: relative; padding: 27px; border-radius: var(--radius-xl); background: rgba(255,253,248,.58); border: 1px solid var(--line); }
+    .map-wrap::before { content: ""; position: absolute; left: 53px; top: 77px; bottom: 77px; width: 2px; background: repeating-linear-gradient(to bottom, var(--coral) 0 9px, transparent 9px 18px); opacity: .45; }
+    .station-list { display: grid; gap: 14px; position: relative; }
+    .station { display: grid; grid-template-columns: 58px 1fr auto; gap: 18px; align-items: center; padding: 19px 20px 19px 13px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); transition: .2s ease; }
+    .station:hover { transform: translateX(4px); box-shadow: 0 9px 22px rgba(23,43,77,.07); }
+    .station.locked { opacity: .48; filter: saturate(.6); cursor: not-allowed; }
+    .station.completed { border-color: rgba(75, 141, 111, .42); background: #f3fbf5; }
+    .station-node { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--paper-deep); color: var(--ink); font-weight: 900; font-family: var(--serif); font-size: 22px; position: relative; z-index: 1; border: 6px solid var(--paper); }
+    .station.completed .station-node { background: var(--mint); }
+    .station.active .station-node { background: var(--sun); box-shadow: 0 0 0 7px rgba(245,201,94,.22); }
+    .station h3 { font-size: 22px; margin-bottom: 3px; }
+    .station p { margin: 0; color: var(--ink-soft); font-size: 14px; }
+    .station-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+    .chip { display: inline-flex; align-items: center; border-radius: 999px; padding: 3px 8px; background: var(--paper); color: var(--ink-soft); font-size: 11px; font-weight: 800; }
+    .station-status { color: var(--ink-soft); font-size: 12px; font-weight: 800; white-space: nowrap; }
+    .station-status b { color: var(--coral-dark); }
+
+    .detail { display: grid; grid-template-columns: .85fr 1.15fr; gap: 16px; margin-top: 16px; }
+    .detail-panel { padding: 26px; border-radius: var(--radius-lg); background: var(--ink); color: var(--white); min-height: 310px; }
+    .detail-panel.light { background: var(--white); color: var(--ink); border: 1px solid var(--line); }
+    .detail-panel h3 { font-family: var(--serif); font-size: 35px; margin: 8px 0 13px; }
+    .detail-panel p { color: rgba(255,255,255,.74); margin: 0 0 16px; }
+    .detail-panel.light p { color: var(--ink-soft); }
+    .mission-box { margin-top: 19px; padding: 17px; background: rgba(255,255,255,.08); border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,.12); }
+    .mission-box strong { color: var(--sun); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+    .mission-box p { color: var(--white); margin: 7px 0 0; font-size: 14px; }
+    .lesson-list { margin: 0; padding-left: 21px; color: var(--ink-soft); }
+    .lesson-list li + li { margin-top: 8px; }
+    .example { margin-top: 18px; padding: 17px; border-left: 4px solid var(--coral); background: #fff5e8; border-radius: 0 var(--radius-md) var(--radius-md) 0; color: var(--ink); font-size: 14px; }
+    .detail-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 20px; }
+    .detail-actions .btn { padding: 10px 14px; font-size: 13px; }
+    .btn-complete { color: var(--ink); background: var(--sun); }
+    .btn-complete[disabled] { cursor: default; opacity: .68; }
+
+    .manual { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }
+    .manual-card { padding: 26px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+    .manual-card.wide { grid-column: 1 / -1; }
+    .manual-card h3 { font-size: 25px; margin-bottom: 13px; }
+    .manual-card p { color: var(--ink-soft); margin: 0 0 11px; }
+    .manual-card ul { margin: 0; padding-left: 21px; color: var(--ink-soft); }
+    .manual-card li + li { margin-top: 7px; }
+    .formula { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-top: 17px; }
+    .formula div { padding: 13px 12px; border-radius: 14px; background: var(--paper); text-align: center; }
+    .formula strong { display: block; color: var(--coral-dark); font-size: 18px; }
+    .formula span { display: block; font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+    .quote { font-family: var(--serif); font-size: 25px; line-height: 1.35; color: var(--ink); border-left: 5px solid var(--sun); padding-left: 17px; margin: 0; }
+
+    .toolbox-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 17px; }
+    .builder { padding: 26px; border-radius: var(--radius-lg); color: var(--white); background: var(--ink); }
+    .builder h3 { font-family: var(--serif); font-size: 32px; margin-bottom: 8px; }
+    .builder > p { color: rgba(255,255,255,.72); margin-top: 0; }
+    .field { margin-top: 13px; }
+    .field label { display: block; color: var(--sun); font-size: 12px; font-weight: 900; letter-spacing: .08em; margin-bottom: 5px; }
+    .field input, .field textarea { width: 100%; padding: 11px 12px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.08); border-radius: 12px; color: var(--white); outline: none; }
+    .field input:focus, .field textarea:focus { border-color: var(--sun); box-shadow: 0 0 0 3px rgba(245,201,94,.18); }
+    .field textarea { min-height: 70px; resize: vertical; }
+    .builder-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 17px; }
+    .output-card { padding: 26px; border-radius: var(--radius-lg); background: var(--white); border: 1px solid var(--line); }
+    .output-card h3 { font-size: 24px; margin-bottom: 10px; }
+    .prompt-output { min-height: 310px; padding: 16px; white-space: pre-wrap; background: #f7f4ed; border-radius: 14px; color: var(--ink); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; border: 1px solid var(--line); }
+    .template-grid { display: grid; gap: 10px; margin-top: 15px; }
+    .template { display: flex; justify-content: space-between; gap: 15px; align-items: center; padding: 14px 15px; border: 1px solid var(--line); border-radius: 14px; background: var(--white); }
+    .template strong { display: block; font-size: 15px; }
+    .template span { display: block; color: var(--ink-soft); font-size: 12px; margin-top: 2px; }
+    .copy-btn { flex: 0 0 auto; border: 0; border-radius: 999px; padding: 8px 11px; background: var(--paper-deep); color: var(--ink); font-weight: 900; font-size: 12px; }
+    .copy-btn:hover { background: var(--sun); }
+
+    .footer { padding: 50px 0 70px; color: var(--ink-soft); font-size: 13px; }
+    .footer-inner { padding-top: 23px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 18px; }
+    .footer p { margin: 0; max-width: 630px; }
+    .footer strong { color: var(--ink); }
+    .toast { position: fixed; left: 50%; bottom: 24px; z-index: 30; transform: translate(-50%, 120px); padding: 12px 17px; background: var(--ink); color: var(--white); border-radius: 999px; box-shadow: var(--shadow); transition: transform .25s ease; font-size: 13px; font-weight: 800; }
+    .toast.show { transform: translate(-50%, 0); }
+
+    @media (max-width: 850px) {
+      .hero, .detail, .toolbox-grid { grid-template-columns: 1fr; }
+      .hero { padding-top: 48px; gap: 34px; }
+      .principles, .manual { grid-template-columns: 1fr; }
+      .manual-card.wide { grid-column: auto; }
+      .section-head { display: block; }
+      .section-head p { margin-top: 12px; }
+    }
+    @media (max-width: 600px) {
+      .shell { width: min(100% - 25px, 1180px); }
+      .topbar-inner { min-height: 66px; align-items: flex-start; padding: 12px 0; }
+      .nav { gap: 2px; }
+      .nav button { padding: 7px 8px; font-size: 12px; }
+      .brand small { display: none; }
+      h1 { font-size: 48px; }
+      .hero-copy { font-size: 16px; }
+      .map-wrap { padding: 13px; }
+      .map-wrap::before { left: 37px; }
+      .station { grid-template-columns: 43px 1fr; gap: 12px; padding: 14px 12px 14px 5px; }
+      .station-node { width: 43px; height: 43px; border-width: 4px; font-size: 18px; }
+      .station-status { grid-column: 2; }
+      .formula { grid-template-columns: 1fr 1fr; }
+      .footer-inner { display: block; }
+      .footer-inner p + p { margin-top: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#top" aria-label="回到首頁">
+        <span class="brand-mark">✦</span>
+        <span>Codex Quest<small>first mission map</small></span>
+      </a>
+      <nav class="nav" aria-label="主要導覽">
+        <button data-scroll="map">闖關地圖</button>
+        <button data-scroll="manual">使用手冊</button>
+        <button data-scroll="toolbox">提示詞工具箱</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="shell">
+      <section class="hero" aria-labelledby="hero-title">
+        <div>
+          <div class="eyebrow">給第一次使用 Codex 的人</div>
+          <h1 id="hero-title">把想法，<br><em>走成一條路。</em></h1>
+          <p class="hero-copy">這不是背指令的課程，而是一張從「我不知道怎麼開口」走到「我能和 AI 一起完成作品」的學習地圖。每一站都有一個小任務，做完就解鎖下一站。</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" data-scroll="map">開始第一關 →</button>
+            <button class="btn btn-secondary" data-scroll="manual">先讀使用手冊</button>
+          </div>
+          <div class="hero-note"><span class="dot"></span>進度只存在你的瀏覽器本機，不需要登入。</div>
+        </div>
+        <aside class="hero-card" aria-label="學習進度">
+          <div class="card-label">Your first Codex run</div>
+          <h2>從會問問題，走到會交付成果。</h2>
+          <div class="progress-orbit" id="progressOrbit"><span class="progress-number" id="progressNumber">0%</span></div>
+          <div class="hero-card-footer">
+            <div><strong id="xpNumber">0 XP</strong><span id="progressLabel">尚未出發</span></div>
+            <div class="hero-star">✦</div>
+          </div>
+        </aside>
+      </section>
+
+      <section aria-labelledby="principles-title">
+        <div class="section-head">
+          <div><div class="section-kicker">先記住這三件事</div><h2 id="principles-title">Codex 不是魔法，<br>是協作。</h2></div>
+          <p>你的第二大腦裡最重要的共識是：AI 的表現不只看模型，也看你給它的脈絡、邊界與驗收方式。</p>
+        </div>
+        <div class="principles">
+          <article class="principle"><div class="principle-number">01 / 先備料</div><h3>不要空手問 AI</h3><p>先說你想完成什麼、手上有什麼資料、哪些事情不能做。你的原創想法是方向盤。</p></article>
+          <article class="principle"><div class="principle-number">02 / 給韁繩</div><h3>把完成標準說清楚</h3><p>「做好」太模糊。改成可檢查的條件，AI 才能自己跑一輪驗證，而不是只回報「完成」。</p></article>
+          <article class="principle"><div class="principle-number">03 / 留下路標</div><h3>把成果放回記憶</h3><p>長期規則、可複用知識、一次性日誌要分層保存。下一次不用從零開始。</p></article>
+        </div>
+      </section>
+
+      <section id="map" aria-labelledby="map-title">
+        <div class="section-head">
+          <div><div class="section-kicker">Learning map / 01</div><h2 id="map-title">七站，完成一次<br>自己的 Codex 任務。</h2></div>
+          <p>點開目前亮起的站點，讀完小課，再完成任務。每過一關會得到 100 XP；中途離開也會自動保留進度。</p>
+        </div>
+        <div class="map-wrap">
+          <div class="station-list" id="stationList" aria-live="polite"></div>
+          <div class="detail" id="stationDetail" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="manual" aria-labelledby="manual-title">
+        <div class="section-head">
+          <div><div class="section-kicker">Learning map / 02</div><h2 id="manual-title">第一次使用，<br>照這個節奏。</h2></div>
+          <p>把 Codex 當成一位能讀檔、寫檔、跑驗證的協作夥伴。你負責目標、判斷與授權，它負責探索、執行與回報證據。</p>
+        </div>
+        <div class="manual">
+          <article class="manual-card wide">
+            <h3>一個好任務，至少有六塊</h3>
+            <p>第一次開口時，不用追求漂亮的 Prompt；只要把下面六件事交代出來，Codex 就有地圖可走。</p>
+            <div class="formula">
+              <div><strong>目標</strong><span>我要得到什麼？</span></div>
+              <div><strong>背景</strong><span>為什麼要做？</span></div>
+              <div><strong>資料</strong><span>要讀哪些檔？</span></div>
+              <div><strong>邊界</strong><span>什麼不能動？</span></div>
+              <div><strong>驗收</strong><span>怎麼算完成？</span></div>
+              <div><strong>下一步</strong><span>先問、先規劃或直接做？</span></div>
+            </div>
+          </article>
+          <article class="manual-card">
+            <h3>四 R 協作循環</h3>
+            <ul>
+              <li><strong>Ready / 備料：</strong>先拿出你的想法、原始資料與限制。</li>
+              <li><strong>Recipe / 配方：</strong>選擇這次要它研究、規劃、建造還是審查。</li>
+              <li><strong>Research / 研究：</strong>讓它先讀、先問、先把不確定性攤出來。</li>
+              <li><strong>Reflection / 反思：</strong>你檢查證據、取捨建議，再決定下一輪。</li>
+            </ul>
+          </article>
+          <article class="manual-card">
+            <h3>複雜任務的五步</h3>
+            <ul>
+              <li>先盤點：請 Codex 列出相關檔案與現況。</li>
+              <li>再規劃：要求它提出步驟、風險與驗收條件。</li>
+              <li>小步執行：一次只改一個清楚的範圍。</li>
+              <li>跑驗證：測試、渲染、檢查資料量或比對輸出。</li>
+              <li>做交接：把決策、現況與下一步留在正確的位置。</li>
+            </ul>
+          </article>
+          <article class="manual-card wide">
+            <h3>你的第二大腦給新手的五句提醒</h3>
+            <p class="quote">先給材料，不要空手問；先說驗收，不要只說做好；先保護原檔，再談搬遷；先用證據修正，不用情緒責備；做完要留下路標，下一次才能走得更快。</p>
+          </article>
+          <article class="manual-card">
+            <h3>安全邊界</h3>
+            <ul>
+              <li>修改重要檔案前，先要求它說明目標檔案與預計變更。</li>
+              <li>未經明確同意，不要刪除、覆寫、搬大量檔案，也不要自行 commit／push。</li>
+              <li>涉及個資、公司資料或外部服務時，先確認資料範圍與授權。</li>
+              <li>看到「完成」兩個字，仍要看它實際跑了什麼與驗證結果。</li>
+            </ul>
+          </article>
+          <article class="manual-card">
+            <h3>什麼時候使用 Skill？</h3>
+            <p>Skill 是可重複的工作流程，不是魔法按鈕。當你反覆做同一種任務，就把規則、步驟、常見陷阱與驗收標準整理成 Skill。</p>
+            <p>第一次使用時可以直接說：「請用適合這個任務的 skill，先告訴我你會怎麼做。」如果 Skill 不適用，讓 Codex 說明原因，不要硬套。</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="toolbox" aria-labelledby="toolbox-title">
+        <div class="section-head">
+          <div><div class="section-kicker">Learning map / 03</div><h2 id="toolbox-title">把「不知道怎麼問」<br>變成一張任務卡。</h2></div>
+          <p>填入你現在真的想做的事，下面會組出一段可直接貼給 Codex 的起手式。生成後記得自己讀一遍，補上真正的限制。</p>
+        </div>
+        <div class="toolbox-grid">
+          <div class="builder">
+            <h3>Prompt Canvas</h3>
+            <p>不用背格式，先回答問題。</p>
+            <div class="field"><label for="goalInput">我想完成什麼？</label><input id="goalInput" placeholder="例如：把這份資料整理成一頁式報告" /></div>
+            <div class="field"><label for="contextInput">背景與對象</label><textarea id="contextInput" placeholder="例如：給第一次接觸這個主題的主管閱讀"></textarea></div>
+            <div class="field"><label for="dataInput">要讀哪些資料／檔案？</label><textarea id="dataInput" placeholder="例如：先找本資料夾裡的原始 CSV 與既有報告"></textarea></div>
+            <div class="field"><label for="guardrailInput">邊界與不可做的事</label><textarea id="guardrailInput" placeholder="例如：不要改原始資料，不要外傳個資"></textarea></div>
+            <div class="field"><label for="acceptInput">怎麼算完成？</label><textarea id="acceptInput" placeholder="例如：有摘要、三個重點、資料來源與自我檢查"></textarea></div>
+            <div class="builder-actions"><button class="btn btn-secondary" id="generateBtn">生成任務卡</button><button class="btn btn-quiet" id="fillExampleBtn">填入範例</button></div>
+          </div>
+          <div class="output-card">
+            <h3>你的 Codex 起手式</h3>
+            <div class="prompt-output" id="promptOutput">填完左側欄位後，這裡會出現一段可以直接使用的任務卡。</div>
+            <div class="builder-actions"><button class="btn btn-primary" id="copyGeneratedBtn">複製任務卡</button></div>
+            <div class="template-grid" id="templateGrid"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <p><strong>Codex Quest</strong> 是依你的第二大腦中「Codex 直連、AI 協作四 R、記憶分層、Harness Engineering、Vibe Coding 日誌」整理出的新手學習入口。</p>
+      <p>單一 HTML・可離線開啟・進度儲存在本機</p>
+    </div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const stations = [
+      {
+        no: "01", title: "召喚任務", short: "知道 Codex 能做什麼，也知道你要負責什麼。", tags: ["觀念", "10 分鐘"],
+        lesson: "Codex 是能探索工作區、讀寫檔案、執行驗證並回報證據的協作型 Agent。它不是替你做決定的人；你的目標、授權、取捨與最後判斷仍然在你手上。",
+        points: ["把 AI 想成有工具的協作夥伴，而不是答案販賣機。", "每次任務都要有一個可觀察的成果。", "如果事情會改變外部世界，先把授權範圍說清楚。"],
+        mission: "寫下你想讓 Codex 幫你完成的一件小事，並補上一句「我會自己做最後判斷」。",
+        example: "我想請 Codex 幫我把一份會議紀錄整理成三層摘要；我會自己確認事實、語氣與敏感資訊。"
+      },
+      {
+        no: "02", title: "說清楚任務", short: "把模糊願望變成一張可執行的任務卡。", tags: ["提示詞", "15 分鐘"],
+        lesson: "一個可靠的起手式通常包含：目標、背景、資料、邊界、驗收、下一步。這不是格式考試，而是給 Agent 一張地圖，避免它自行腦補。",
+        points: ["先說結果，再補脈絡，不必先講所有細節。", "用『請先…再…』把順序說清楚。", "把『做好』改寫成看得見的驗收條件。"],
+        mission: "使用下方 Prompt Canvas，生成一張屬於你自己的 Codex 任務卡。",
+        example: "請先盤點相關檔案並回報你的理解與計畫；等我確認後再修改。完成時請列出改了什麼、驗證了什麼、還有哪些風險。"
+      },
+      {
+        no: "03", title: "先探索再動手", short: "讓 Codex 先看懂現場，避免猜錯檔案與結構。", tags: ["探索", "20 分鐘"],
+        lesson: "在改東西前，先讓它列出工作區、讀取關鍵檔案、說明它理解的現況。這是 Harness 裡的第一道護欄：不幻想檔案內容，不把猜測當事實。",
+        points: ["請它先列出相關檔案，再決定要讀哪些。", "大型任務先要求 plan；小任務才直接執行。", "看到不確定性時，讓它停下來問，而不是自行擴張範圍。"],
+        mission: "找一個你熟悉的資料夾，請 Codex『只讀取、不修改』，回報檔案結構與可能的切入點。",
+        example: "請先只讀取，不要修改。列出與這個任務相關的檔案，說明每個檔案的角色，並指出你還缺哪些資訊。"
+      },
+      {
+        no: "04", title: "建造第一個成果", short: "把一次對話變成一個可以交付的東西。", tags: ["實作", "30–60 分鐘"],
+        lesson: "從小而完整的作品開始：一頁式報告、資料清理腳本、互動 HTML、小型表單或一個工作模板。先做 MVP，再用回饋一輪輪修正，不要一開始就設計龐大系統。",
+        points: ["一次只推進一個清楚的垂直切片。", "請 Codex 保留原始資料與既有規則。", "遇到新規則，就把它整理成可複用的路標。"],
+        mission: "選一個 60 分鐘內能完成的小工具，要求 Codex 先規劃、再實作，並保留一份可開啟或可執行的成果。",
+        example: "請先提出最小可用版本，列出不做的功能；完成後要能在本機開啟，並提供一個最小驗證方式。"
+      },
+      {
+        no: "05", title: "驗證與迭代", short: "完成不等於正確；看證據，再決定下一輪。", tags: ["品質", "20 分鐘"],
+        lesson: "你的第二大腦反覆提醒：驗收是 Agent 工作流的一部分。要求它跑測試、渲染畫面、比對輸出、檢查資料量或列出未驗證風險；發現問題時用具體證據修正。",
+        points: ["把驗收條件提前寫進任務。", "看實際輸出與命令結果，不只看文字回報。", "一次修一個問題，修完再跑同一個驗證。"],
+        mission: "對上一關的成果提出三個可檢查的驗收條件，請 Codex 實際執行並回報證據。",
+        example: "請驗證：1. 頁面可開啟；2. 手機寬度不會溢出；3. 主要互動可以完成。請列出每項驗證的結果。"
+      },
+      {
+        no: "06", title: "存進你的第二大腦", short: "把一次性對話變成下一次可用的知識。", tags: ["知識管理", "15 分鐘"],
+        lesson: "你的記憶分層模型把內容分成：L0 規則與索引、L1 仍然有效的長期事實、L2 可重用知識、L3 帶日期的日誌與交接。不是所有對話都值得進長期記憶；先存原始紀錄，再把真正可複用的教訓升格。",
+        points: ["一次性現況放日誌或 HANDOFF，不要塞進永久規則。", "可複用的方法放知識庫，並留下來源。", "寫入前先確認目標檔案；既有重要筆記優先 append，不整檔覆寫。"],
+        mission: "為上一關成果寫一則五行專案紀錄：目標、完成、決策、風險、下一步。",
+        example: "請把本次任務整理成一則專案日誌，保留日期、實際決策、驗證結果與下一步；不要把推測寫成已確認事實。"
+      },
+      {
+        no: "07", title: "Boss 關：交付一個作品", short: "用完整循環，解決一個真的對你有用的問題。", tags: ["整合", "60–120 分鐘"],
+        lesson: "最後一關不是考你背了多少術語，而是看你能不能完成一個小型交付：說清楚目標、讓 Codex 探索、建造成果、跑驗證、記下可複用的規則。這就是你自己的協作工作流。",
+        points: ["選真實且有價值的小題目，不要做為了展示而展示的玩具。", "保留一份成果、一份驗證紀錄與一份下一步。", "完成後回頭問：哪一條規則值得變成我的固定模板？"],
+        mission: "做出一個你下週會真的使用的 Codex 小工具或工作產物，並在最後回報成果、驗證與下一步。",
+        example: "請帶我完成一個最小可用版本。每一階段先回報理解與風險；完成後提供可開啟的成果、驗證證據，以及我下次可以複用的任務模板。"
+      }
+    ];
+
+    const templates = [
+      { title: "讀懂工作區", hint: "第一次接手專案", text: "請先只讀取、不修改。列出與這個任務相關的檔案，說明每個檔案的角色、目前狀態與你需要補充的資訊。請不要把猜測當成已確認事實。" },
+      { title: "開始複雜任務", hint: "先 plan 再執行", text: "這是一個複雜任務。請先回報：你對目標的理解、預計修改的檔案、步驟、風險、完成標準，以及哪些事情需要我確認。等我確認後再動手。" },
+      { title: "請做驗收", hint: "完成後不要只說完成", text: "請依照以下完成標準逐項驗證，實際執行可行的測試或檢查，並列出每項的證據、結果與尚未驗證的風險。不要只回報『已完成』。" },
+      { title: "寫一則交接", hint: "中斷或換 session", text: "請把目前任務整理成 HANDOFF：目標與驗收條件、目前完成、已排除的路徑、關鍵檔案、未解問題、下一步、不可越過的邊界。只寫已確認資訊。" }
+    ];
+
+    const storageKey = "codex-quest-progress-v1";
+    let state = loadState();
+    let selectedStation = getNextStation();
+
+    function loadState() {
+      try { return JSON.parse(localStorage.getItem(storageKey)) || { completed: [] }; }
+      catch { return { completed: [] }; }
+    }
+    function saveState() { localStorage.setItem(storageKey, JSON.stringify(state)); }
+    function getNextStation() { const index = stations.findIndex((_, i) => !state.completed.includes(i)); return index === -1 ? stations.length - 1 : index; }
+    function isUnlocked(index) { return index === 0 || state.completed.includes(index - 1); }
+    function renderProgress() {
+      const completed = state.completed.length;
+      const percent = Math.round((completed / stations.length) * 100);
+      document.getElementById("progressNumber").textContent = `${percent}%`;
+      document.getElementById("xpNumber").textContent = `${completed * 100} XP`;
+      document.getElementById("progressLabel").textContent = completed === 0 ? "尚未出發" : completed === stations.length ? "七站全通關" : `已完成 ${completed} / ${stations.length} 站`;
+      document.getElementById("progressOrbit").style.setProperty("--progress", `${percent * 3.6}deg`);
+    }
+    function renderStations() {
+      const list = document.getElementById("stationList");
+      list.innerHTML = stations.map((station, index) => {
+        const completed = state.completed.includes(index);
+        const unlocked = isUnlocked(index);
+        const active = index === selectedStation;
+        return `<button class="station ${completed ? "completed" : ""} ${unlocked ? "" : "locked"} ${active ? "active" : ""}" data-station="${index}" ${unlocked ? "" : "disabled"} aria-label="第 ${station.no} 站：${station.title}">
+          <span class="station-node">${completed ? "✓" : station.no}</span>
+          <span><span class="station-meta">${station.tags.map(tag => `<span class="chip">${tag}</span>`).join("")}</span><h3>${station.title}</h3><p>${station.short}</p></span>
+          <span class="station-status">${completed ? "已通關" : unlocked ? "進入 →" : "完成前一站後解鎖"}</span>
+        </button>`;
+      }).join("");
+      list.querySelectorAll("[data-station]").forEach(button => button.addEventListener("click", () => { selectedStation = Number(button.dataset.station); renderStations(); renderDetail(); document.getElementById("stationDetail").scrollIntoView({ behavior: "smooth", block: "nearest" }); }));
+    }
+    function renderDetail() {
+      const station = stations[selectedStation];
+      const completed = state.completed.includes(selectedStation);
+      const detail = document.getElementById("stationDetail");
+      detail.innerHTML = `<div class="detail-panel"><div class="card-label">Station ${station.no} / ${station.tags[0]}</div><h3>${station.title}</h3><p>${station.lesson}</p><div class="mission-box"><strong>本關任務</strong><p>${station.mission}</p></div><div class="detail-actions"><button class="btn btn-complete" id="completeBtn" ${completed ? "disabled" : ""}>${completed ? "✓ 已完成這一關" : "完成這一關 +100 XP"}</button><button class="btn btn-quiet" id="copyExampleBtn">複製示例</button></div></div><div class="detail-panel light"><div class="section-kicker">通關提示</div><h3>這一站要帶走什麼？</h3><ul class="lesson-list">${station.points.map(point => `<li>${point}</li>`).join("")}</ul><div class="example"><strong>可直接參考的說法</strong><br>${station.example}</div></div>`;
+      const completeBtn = document.getElementById("completeBtn");
+      if (completeBtn) completeBtn.addEventListener("click", completeStation);
+      document.getElementById("copyExampleBtn").addEventListener("click", () => copyText(station.example, "示例已複製"));
+    }
+    function completeStation() {
+      if (!state.completed.includes(selectedStation)) state.completed.push(selectedStation);
+      state.completed.sort((a,b) => a-b); saveState(); renderProgress();
+      const next = getNextStation();
+      selectedStation = next;
+      renderStations(); renderDetail();
+      showToast(state.completed.length === stations.length ? "恭喜，全站通關！你已經有自己的 Codex 工作流。" : "通關！下一站已解鎖。");
+    }
+    function showToast(message) { const toast = document.getElementById("toast"); toast.textContent = message; toast.classList.add("show"); clearTimeout(window.toastTimer); window.toastTimer = setTimeout(() => toast.classList.remove("show"), 2600); }
+    async function copyText(text, message) { try { await navigator.clipboard.writeText(text); showToast(message); } catch { showToast("瀏覽器未允許自動複製，請手動選取文字。"); } }
+    function buildPrompt() {
+      const values = {
+        goal: document.getElementById("goalInput").value.trim() || "（請補上任務目標）",
+        context: document.getElementById("contextInput").value.trim() || "（請補上背景與對象）",
+        data: document.getElementById("dataInput").value.trim() || "（請補上資料或檔案範圍）",
+        guardrail: document.getElementById("guardrailInput").value.trim() || "（請補上不可做的事）",
+        accept: document.getElementById("acceptInput").value.trim() || "（請補上可檢查的完成標準）"
+      };
+      return `我想請你協助完成：${values.goal}\n\n背景與對象：${values.context}\n\n請先讀取／探索：${values.data}\n\n邊界與不可做的事：${values.guardrail}\n\n完成標準：${values.accept}\n\n工作方式：請先回報你對目標的理解、預計步驟、可能風險與需要我確認的地方；等我確認後再進行會改變檔案或外部狀態的動作。完成後請列出實際做了什麼、驗證了什麼、尚未驗證的風險，以及下一步建議。`;
+    }
+    function renderTemplates() {
+      document.getElementById("templateGrid").innerHTML = templates.map((template, index) => `<div class="template"><div><strong>${template.title}</strong><span>${template.hint}</span></div><button class="copy-btn" data-template="${index}">複製</button></div>`).join("");
+      document.querySelectorAll("[data-template]").forEach(button => button.addEventListener("click", () => copyText(templates[Number(button.dataset.template)].text, "模板已複製")));
+    }
+
+    document.querySelectorAll("[data-scroll]").forEach(button => button.addEventListener("click", () => document.getElementById(button.dataset.scroll).scrollIntoView({ behavior: "smooth" })));
+    document.getElementById("generateBtn").addEventListener("click", () => { document.getElementById("promptOutput").textContent = buildPrompt(); showToast("任務卡已生成，讀一遍再貼給 Codex。"); });
+    document.getElementById("copyGeneratedBtn").addEventListener("click", () => copyText(document.getElementById("promptOutput").textContent, "你的任務卡已複製"));
+    document.getElementById("fillExampleBtn").addEventListener("click", () => { document.getElementById("goalInput").value = "把一份會議紀錄整理成一頁式決策摘要"; document.getElementById("contextInput").value = "給第一次接觸這個專案的主管閱讀，語氣要清楚、可行動"; document.getElementById("dataInput").value = "請先找目前資料夾中的原始會議紀錄與既有報告"; document.getElementById("guardrailInput").value = "不要改原始檔；不要補寫沒有來源的事實；保留個資與敏感資訊邊界"; document.getElementById("acceptInput").value = "輸出一頁摘要、三個決策重點、待辦與資料來源，並列出你做過的檢查"; document.getElementById("generateBtn").click(); });
+    renderProgress(); renderStations(); renderDetail(); renderTemplates();
+  </script>
+</body>
+</html>
